@@ -7,6 +7,7 @@ namespace Whappy\Http;
 use Whappy\Config;
 use Whappy\Exceptions\ApiException;
 use Whappy\Exceptions\MissingInstanceException;
+use Whappy\Exceptions\WhappyException;
 
 /**
  * Cola entre {@see Request} (intenção) e {@see Transport} (execução).
@@ -76,6 +77,22 @@ final class Client
      *
      * @param array<string,mixed>|null $body
      */
+    /**
+     * `PUT` dos bytes numa URL assinada do storage (`urls.upload` de
+     * `POST /files`). Sem `X-Api-Key` — a assinatura está na URL — e sem
+     * retry: a URL vale 15 minutos e um erro aqui quase sempre é URL vencida.
+     *
+     * @throws WhappyException
+     */
+    public function put(string $url, string $content, string $contentType): void
+    {
+        $response = $this->transport->send('PUT', $url, ['Content-Type' => $contentType], $content, $this->config);
+
+        if (!$response->successful()) {
+            throw new WhappyException('Falha ao enviar o arquivo pro storage (HTTP ' . $response->status . ').');
+        }
+    }
+
     private function encodeBody(?array $body): ?string
     {
         if ($body === null) {

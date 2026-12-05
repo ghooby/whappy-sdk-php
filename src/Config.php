@@ -14,7 +14,7 @@ final class Config
 {
     public const string DEFAULT_BASE_URL = 'https://api.whappy.dev/v1';
 
-    public const string VERSION = '0.2.0';
+    public const string VERSION = '0.3.0';
 
     /**
      * @param string               $apiKey         Chave de API gerada no painel (header `X-Api-Key`).

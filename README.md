@@ -81,7 +81,7 @@ Cada API Key carrega scopes. Sem o scope, a API responde `403` (`MISSING_SCOPE`)
 | Scope | Libera |
 |---|---|
 | `messages:read` | `messages->list()` e `messages->get()` |
-| `messages:write` | os demais `messages->*` e `status->text/image/video/voice/delete` |
+| `messages:write` | os demais `messages->*`, `status->text/image/video/voice/delete` e `files->upload/create/process/keep/delete` |
 | `profile:write` | `profile->update/photo/updatePrivacy/disappearing` e `blocklist->block/unblock` |
 | `session:write` | `pairing->*`, `session->connect/disconnect/unpair` e `preferences->update` |
 | `groups:write` | escrita em `groups->*` e `communities->*` |
@@ -89,7 +89,7 @@ Cada API Key carrega scopes. Sem o scope, a API responde `403` (`MISSING_SCOPE`)
 | `webhooks:read` | `webhooks->list/get/deliveries` |
 | `webhooks:write` | `webhooks->create/update/delete/resend/rotateSecret` |
 
-As outras leituras (sessão, perfis, bloqueados, grupos, contatos, fotos, público dos status) funcionam com qualquer API Key válida.
+As outras leituras (sessão, perfis, bloqueados, grupos, contatos, fotos, público dos status, arquivos) funcionam com qualquer API Key válida.
 
 ## Mensagens: `$whappy->messages`
 
@@ -291,6 +291,27 @@ foreach ($whappy->contacts->list() as $contact) {
 }
 ```
 
+## Arquivos: `$whappy->files`
+
+Suba o arquivo uma vez e mande o `id` (`fil_…`) no lugar da URL nos envios, em vez de reenviar os bytes. Arquivo é da organização: não precisa de instância.
+
+```php
+use Whappy\Enums\UploadType;
+
+// calcula tamanho e SHA-256, reserva, manda os bytes pra URL assinada e processa
+$file = $whappy->files->upload(file_get_contents('catalogo.jpg'), 'catalogo.jpg', UploadType::Image, 'image/jpeg');
+
+$whappy->messages->image('5514996123456', $file->id);
+
+// figurinha e nota de voz: suba imagem/áudio e processe com o preset; o id da variante vai no envio
+$voice = $whappy->files->upload($bytes, 'oi.ogg', UploadType::Audio, 'audio/ogg', preset: 'chat-voice');
+$whappy->files->get($voice->id)->variants[0]->id; // quando o status for Ready
+
+$whappy->files->keep('fil_…'); // mídia baixada de mensagem recebida deixa de expirar
+```
+
+`upload()` devolve o arquivo com status `Processing` ou `Ready`. Mandar um `id` que ainda está processando funciona: o envio espera o processamento. Também há `list()`, `create()` (só reservar), `process()` e `delete()`.
+
 ## Fotos e mídia: `$whappy->pictures`, `$whappy->media`
 
 ```php
@@ -454,7 +475,7 @@ $event->attempt;      // 1, 2, …
 
 ```
 Whappy ── messages / status / pairing / session / preferences / profile / blocklist
-   │       contacts / pictures / media / chats / groups / communities / webhooks
+   │       contacts / pictures / files / media / chats / groups / communities / webhooks
    │       (Resources: montam Request e hidratam Models)
    │
    └─ Http\Client ── auth, X-Instance-ID, JSON, retry, status → exceção

@@ -11,6 +11,7 @@ use Whappy\Resources\Blocklist;
 use Whappy\Resources\Chats;
 use Whappy\Resources\Communities;
 use Whappy\Resources\Contacts;
+use Whappy\Resources\Files;
 use Whappy\Resources\Groups;
 use Whappy\Resources\Media;
 use Whappy\Resources\Messages;
@@ -34,7 +35,7 @@ use Whappy\Resources\Webhooks;
  *
  * Expõe os grupos de rotas como propriedades readonly (`messages`, `status`,
  * `pairing`, `session`, `preferences`, `profile`, `blocklist`, `contacts`,
- * `pictures`, `media`, `chats`, `groups`, `communities`, `webhooks`). O
+ * `pictures`, `files`, `media`, `chats`, `groups`, `communities`, `webhooks`). O
  * cliente é imutável: {@see withInstance()} devolve outro cliente apontando
  * para outra instância, reaproveitando o mesmo transporte.
  */
@@ -68,6 +69,9 @@ final class Whappy
 
     /** `/pictures/{wid}` — fotos de perfil. Exige instância. */
     public readonly Pictures $pictures;
+
+    /** `/files/*` — storage da organização: suba uma vez, envie pelo `id`. NÃO exige instância. */
+    public readonly Files $files;
 
     /** `/media/download` — baixar mídia recebida. Exige instância. */
     public readonly Media $media;
@@ -107,6 +111,7 @@ final class Whappy
         $this->blocklist   = new Blocklist($client);
         $this->contacts    = new Contacts($client);
         $this->pictures    = new Pictures($client);
+        $this->files       = new Files($client);
         $this->media       = new Media($client);
         $this->chats       = new Chats($client);
         $this->groups      = new Groups($client);

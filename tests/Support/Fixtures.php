@@ -144,6 +144,36 @@ final class Fixtures
         ];
     }
 
+    /**
+     * @param array<string,mixed> $overrides
+     *
+     * @return array<string,mixed>
+     */
+    public static function storedFile(array $overrides = []): array
+    {
+        return [
+            'id'           => 'fil_01k9x2q8m4n6p7r3s5t2v8w0yz',
+            'object'       => 'file',
+            'name'         => 'catalogo.jpg',
+            'type'         => 'image',
+            'preset'       => 'original',
+            'mime'         => 'image/jpeg',
+            'extension'    => 'jpg',
+            'size'         => 3,
+            'hash'         => 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+            'source'       => 'upload',
+            'status'       => 'pending',
+            'url'          => null,
+            'properties'   => null,
+            'thumbnail'    => null,
+            'variants'     => [],
+            'expires_at'   => null,
+            'processed_at' => null,
+            'created_at'   => '2026-12-05T14:01:58.000000Z',
+            ...$overrides,
+        ];
+    }
+
     /** @return array<string,mixed> */
     public static function webhook(): array
     {
