@@ -7,9 +7,20 @@ namespace Whappy;
 use Whappy\Http\Client;
 use Whappy\Http\GuzzleTransport;
 use Whappy\Http\Transport;
+use Whappy\Resources\Blocklist;
+use Whappy\Resources\Chats;
+use Whappy\Resources\Communities;
+use Whappy\Resources\Contacts;
+use Whappy\Resources\Groups;
+use Whappy\Resources\Media;
 use Whappy\Resources\Messages;
 use Whappy\Resources\Pairing;
+use Whappy\Resources\Pictures;
+use Whappy\Resources\Preferences;
+use Whappy\Resources\Profile;
 use Whappy\Resources\Session;
+use Whappy\Resources\Status;
+use Whappy\Resources\Webhooks;
 
 /**
  * Ponto de entrada do SDK.
@@ -21,22 +32,57 @@ use Whappy\Resources\Session;
  * $health  = $whappy->session->health();
  * ```
  *
- * Expõe os grupos de rotas como propriedades readonly (`messages`, `pairing`,
- * `session`). O cliente é imutável: {@see withInstance()} devolve outro cliente
- * apontando para outra instância, reaproveitando o mesmo transporte.
+ * Expõe os grupos de rotas como propriedades readonly (`messages`, `status`,
+ * `pairing`, `session`, `preferences`, `profile`, `blocklist`, `contacts`,
+ * `pictures`, `media`, `chats`, `groups`, `communities`, `webhooks`). O
+ * cliente é imutável: {@see withInstance()} devolve outro cliente apontando
+ * para outra instância, reaproveitando o mesmo transporte.
  */
 final class Whappy
 {
     public readonly Config $config;
 
-    /** `/messages/*` — envio. Exige instância. */
+    /** `/messages/*` — enviar, consultar, reagir, editar, apagar, ler, favoritar, fixar. Exige instância. */
     public readonly Messages $messages;
+
+    /** `/status/*` — postar e apagar status (stories). Exige instância. */
+    public readonly Status $status;
 
     /** `/pairing/*` — criar e parear instâncias. */
     public readonly Pairing $pairing;
 
     /** `/connect`, `/disconnect`, `/unpair`, `/health`, `/ping`. Exige instância. */
     public readonly Session $session;
+
+    /** `/preferences` — preferências da instância. Exige instância. */
+    public readonly Preferences $preferences;
+
+    /** `/profile/*` e perfis de contatos — perfil, privacidade, mensagem temporária padrão. Exige instância. */
+    public readonly Profile $profile;
+
+    /** `/blocklist` — bloquear e desbloquear contatos. Exige instância. */
+    public readonly Blocklist $blocklist;
+
+    /** `/contacts` — contatos sincronizados e verificação de números. Exige instância. */
+    public readonly Contacts $contacts;
+
+    /** `/pictures/{wid}` — fotos de perfil. Exige instância. */
+    public readonly Pictures $pictures;
+
+    /** `/media/download` — baixar mídia recebida. Exige instância. */
+    public readonly Media $media;
+
+    /** `/chats/{wid}/*` — silenciar, fixar, arquivar, ler, presença, apagar. Exige instância. */
+    public readonly Chats $chats;
+
+    /** `/groups/*` — grupos. Exige instância. */
+    public readonly Groups $groups;
+
+    /** `/communities/*` — comunidades. Exige instância. */
+    public readonly Communities $communities;
+
+    /** `/webhooks/*` — gerenciar webhooks da organização. NÃO exige instância. */
+    public readonly Webhooks $webhooks;
 
     private readonly Transport $transport;
 
@@ -52,9 +98,20 @@ final class Whappy
 
         $client = new Client($this->config, $this->transport);
 
-        $this->messages = new Messages($client);
-        $this->pairing  = new Pairing($client);
-        $this->session  = new Session($client);
+        $this->messages    = new Messages($client);
+        $this->status      = new Status($client);
+        $this->pairing     = new Pairing($client);
+        $this->session     = new Session($client);
+        $this->preferences = new Preferences($client);
+        $this->profile     = new Profile($client);
+        $this->blocklist   = new Blocklist($client);
+        $this->contacts    = new Contacts($client);
+        $this->pictures    = new Pictures($client);
+        $this->media       = new Media($client);
+        $this->chats       = new Chats($client);
+        $this->groups      = new Groups($client);
+        $this->communities = new Communities($client);
+        $this->webhooks    = new Webhooks($client);
     }
 
     /**

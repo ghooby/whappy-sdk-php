@@ -70,6 +70,47 @@ abstract class Model
     }
 
     /**
+     * Lista de strings (itens que não são string são descartados).
+     *
+     * @return list<string>
+     */
+    protected static function strings(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        return array_values(array_filter($value, 'is_string'));
+    }
+
+    /**
+     * Hidrata uma lista de objetos crus num array de models.
+     *
+     * @template T of Model
+     *
+     * @param class-string<T> $model
+     *
+     * @return list<T>
+     */
+    protected static function many(string $model, mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        $items = [];
+
+        foreach ($value as $item) {
+            if (is_array($item)) {
+                /** @var array<string,mixed> $item */
+                $items[] = $model::fromArray($item);
+            }
+        }
+
+        return $items;
+    }
+
+    /**
      * @return array<string,mixed>
      */
     protected static function map(mixed $value): array

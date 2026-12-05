@@ -43,7 +43,7 @@ final class ModelHydrationTest extends TestCase
     public function test_unknown_enum_values_become_null_instead_of_throwing(): void
     {
         $data           = Fixtures::message()['data'];
-        $data['type']   = 'poll';
+        $data['type']   = 'hologram';
         $data['status'] = 'read';
 
         $message = Message::fromArray($data);

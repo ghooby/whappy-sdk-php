@@ -7,7 +7,7 @@ namespace Whappy\Enums;
 /**
  * Categoria grossa do evento de webhook (campo `type`, ex.: `message.received`).
  *
- * Espelha o catálogo de tipos da plataforma. Use `EventType::tryFrom()`:
+ * Espelha `App\Enums\EventType` do whappy-backend. Use `EventType::tryFrom()`:
  * o {@see \Whappy\Webhooks\Event} preserva o valor cru em `typeString`, então
  * um tipo novo da plataforma não quebra o SDK.
  */
@@ -48,4 +48,8 @@ enum EventType: string
     case FileUpdated       = 'file.updated';
     case ProcessingUpdated = 'processing.updated';
     case MediaUpdated      = 'media.updated';
+    case PrivacyUpdated    = 'privacy.updated';
+    case BlocklistUpdated  = 'blocklist.updated';
+    case CallUpdated       = 'call.updated';
+    case StatusUpdated     = 'status.updated';
 }

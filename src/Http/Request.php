@@ -14,7 +14,7 @@ namespace Whappy\Http;
 final class Request
 {
     /**
-     * @param string                    $method           Verbo HTTP em maiúsculas (GET, POST, DELETE).
+     * @param string                    $method           Verbo HTTP em maiúsculas (GET, POST, PUT, PATCH, DELETE).
      * @param string                    $path             Caminho relativo à base (ex.: `/messages/text`).
      * @param array<string,mixed>|null  $body             Corpo JSON (null = sem corpo).
      * @param bool                      $requiresInstance A rota exige o header `X-Instance-ID`.
@@ -28,9 +28,10 @@ final class Request
         public readonly array $query = [],
     ) {}
 
-    public static function get(string $path, bool $requiresInstance = false): self
+    /** @param array<string,scalar|null> $query */
+    public static function get(string $path, bool $requiresInstance = false, array $query = []): self
     {
-        return new self('GET', $path, null, $requiresInstance);
+        return new self('GET', $path, null, $requiresInstance, $query);
     }
 
     /** @param array<string,mixed>|null $body */
@@ -39,8 +40,26 @@ final class Request
         return new self('POST', $path, $body, $requiresInstance);
     }
 
-    public static function delete(string $path, bool $requiresInstance = false): self
+    /** @param array<string,mixed>|null $body */
+    public static function put(string $path, ?array $body = null, bool $requiresInstance = false): self
     {
-        return new self('DELETE', $path, null, $requiresInstance);
+        return new self('PUT', $path, $body, $requiresInstance);
+    }
+
+    /** @param array<string,mixed>|null $body */
+    public static function patch(string $path, ?array $body = null, bool $requiresInstance = false): self
+    {
+        return new self('PATCH', $path, $body, $requiresInstance);
+    }
+
+    /**
+     * `DELETE` aceita corpo: algumas rotas identificam o alvo nele
+     * (ex.: `DELETE /messages` com `chat` + `wid`).
+     *
+     * @param array<string,mixed>|null $body
+     */
+    public static function delete(string $path, bool $requiresInstance = false, ?array $body = null): self
+    {
+        return new self('DELETE', $path, $body, $requiresInstance);
     }
 }

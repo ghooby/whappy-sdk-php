@@ -6,10 +6,12 @@ namespace Tests\Feature;
 
 use Tests\Support\Fixtures;
 use Tests\Support\TestCase;
+use Whappy\Enums\DownloadMode;
 use Whappy\Enums\InstanceStatus;
 use Whappy\Enums\InstanceType;
 use Whappy\Exceptions\MissingInstanceException;
 use Whappy\Exceptions\ValidationException;
+use Whappy\Models\Preferences;
 
 final class PairingTest extends TestCase
 {
@@ -49,6 +51,26 @@ final class PairingTest extends TestCase
         self::assertSame('https://api.whappy.dev/v1/pairing/code', $this->transport->lastCall()['url']);
         self::assertSame(['phone' => '5514996123456', 'name' => 'Comercial'], $this->transport->lastBody());
         self::assertSame('1XSK-QX5X', $pairing->code);
+    }
+
+    public function test_pairing_accepts_initial_preferences(): void
+    {
+        $this->transport->push(['code' => 'SUCCESS', 'data' => ['instance' => Fixtures::instance()]])
+            ->push(['code' => 'SUCCESS', 'data' => ['code' => '1XSK-QX5X', 'instance' => Fixtures::instance()]]);
+        $whappy = $this->whappy(instanceId: null);
+
+        $whappy->pairing->scan('Atendimento', new Preferences(history: true, downloadMode: DownloadMode::Sync));
+        self::assertSame(
+            ['name' => 'Atendimento', 'preferences' => ['history' => true, 'download' => ['mode' => 'sync']]],
+            $this->transport->lastBody(),
+        );
+        self::assertArrayNotHasKey('X-Instance-ID', $this->transport->lastCall()['headers']);
+
+        $whappy->pairing->code('5514996123456', preferences: new Preferences(onlineEnabled: true));
+        self::assertSame(
+            ['phone' => '5514996123456', 'preferences' => ['online' => ['enabled' => true]]],
+            $this->transport->lastBody(),
+        );
     }
 
     public function test_code_validation_error(): void

@@ -95,6 +95,135 @@ final class Fixtures
         ];
     }
 
+    /** @return array<string,mixed> */
+    public static function person(string $phone = '5514996123456'): array
+    {
+        return [
+            'wid'   => $phone . '@s.whatsapp.net',
+            'jid'   => $phone . '@s.whatsapp.net',
+            'lid'   => '123456789012345@lid',
+            'phone' => $phone,
+            'name'  => 'Maria',
+            'kind'  => 'contact',
+            'self'  => false,
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    public static function participant(string $participation = 'member'): array
+    {
+        return [
+            'jid'           => '5514996123456@s.whatsapp.net',
+            'lid'           => '123456789012345@lid',
+            'phone'         => '5514996123456',
+            'name'          => 'Maria',
+            'self'          => false,
+            'participation' => $participation,
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    public static function group(string $type = 'regular'): array
+    {
+        return [
+            'wid'                => '120363000000000000@g.us',
+            'owner'              => self::person(),
+            'type'               => $type,
+            'participation'      => 'admin',
+            'name'               => 'Equipe',
+            'description'        => 'Grupo da equipe',
+            'announce'           => false,
+            'hidden'             => false,
+            'locked'             => true,
+            'restricted'         => false,
+            'approval'           => true,
+            'message_expiration' => ['enabled' => true, 'expiration' => 604800, 'duration' => '7d'],
+            'parent_wid'         => '',
+            'created_at'         => '2026-08-12T23:35:50.000000Z',
+            'participants'       => [self::participant('owner'), self::participant()],
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    public static function webhook(): array
+    {
+        return [
+            'id'         => 'whk_01j9x8k2m3n4p5q6r7s8t9v0w1',
+            'object'     => 'webhook',
+            'name'       => 'Minha integração',
+            'url'        => 'https://exemplo.com/whappy',
+            'events'     => ['contact:new/*', 'whappy:message/failed'],
+            'secret'     => 'whsec_abc123',
+            'enabled'    => true,
+            'type'       => 'scoped',
+            'instances'  => ['ins_01j9x8k2m3n4p5q6r7s8t9v0w1'],
+            'created_at' => '2026-08-12T23:35:50.000000Z',
+            'updated_at' => '2026-08-12T23:35:50.000000Z',
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    public static function delivery(): array
+    {
+        return [
+            'id'            => 'dlv_01j9x8k2m3n4p5q6r7s8t9v0w1',
+            'object'        => 'delivery',
+            'source'        => 'automatic',
+            'code'          => 500,
+            'success'       => false,
+            'duration'      => 231,
+            'attempt'       => 2,
+            'error'         => null,
+            'response_body' => 'Internal Server Error',
+            'event'         => ['id' => 'evt_01j9x8k2m3n4p5q6r7s8t9v0w1', 'type' => 'message.received', 'topic' => 'contact:new/text'],
+            'created_at'    => '2026-08-12T23:35:50.000000Z',
+            'updated_at'    => '2026-08-12T23:35:51.000000Z',
+        ];
+    }
+
+    /**
+     * Envelope paginado (`data` lista + `meta` + `links`).
+     *
+     * @param list<array<string,mixed>> $items
+     *
+     * @return array<string,mixed>
+     */
+    public static function page(array $items, string $path, int $currentPage = 1, int $lastPage = 1): array
+    {
+        return [
+            'code' => 'SUCCESS',
+            'data' => $items,
+            'meta' => [
+                'current_page' => $currentPage,
+                'last_page'    => $lastPage,
+                'per_page'     => 24,
+                'total'        => count($items),
+                'from'         => $items === [] ? null : 1,
+                'to'           => $items === [] ? null : count($items),
+                'path'         => 'https://api.whappy.dev/v1' . $path,
+            ],
+            'links' => [
+                'first' => 'https://api.whappy.dev/v1' . $path . '?page=1',
+                'last'  => 'https://api.whappy.dev/v1' . $path . '?page=' . $lastPage,
+                'prev'  => null,
+                'next'  => $currentPage < $lastPage ? 'https://api.whappy.dev/v1' . $path . '?page=' . ($currentPage + 1) : null,
+            ],
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    public static function preferences(): array
+    {
+        return [
+            'history'      => true,
+            'history_full' => false,
+            'download'     => ['mode' => 'async'],
+            'online'       => ['enabled' => false],
+            'read'         => ['messages' => 'on_demand', 'status' => 'off'],
+            'calls'        => ['reject' => true, 'message' => 'Não atendemos ligações.'],
+        ];
+    }
+
     /**
      * Vetores de assinatura gerados pelo mesmo código que assina os webhooks
      * no Whappy (tests/Fixtures/webhook-vectors.json).

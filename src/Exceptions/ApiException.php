@@ -11,7 +11,7 @@ use Whappy\Http\Response;
  *
  * O corpo de erro do Whappy é `{code, message, errors?}`: `code` é um AppCode
  * estável (ex.: `INSTANCE_NOT_FOUND`) e fica em {@see $errorCode}. Subclasses
- * especializam por status (401, 403, 404, 422, 429). Todas carregam a
+ * especializam por status (400/422, 401, 403, 404, 409, 410, 429). Todas carregam a
  * {@see Response} crua para inspeção fina.
  */
 class ApiException extends WhappyException
@@ -42,6 +42,8 @@ class ApiException extends WhappyException
             401      => new AuthenticationException($message, $response->status, $code, $response),
             403      => new PermissionException($message, $response->status, $code, $response),
             404      => new NotFoundException($message, $response->status, $code, $response),
+            409      => new ConflictException($message, $response->status, $code, $response),
+            410      => new GoneException($message, $response->status, $code, $response),
             429      => new RateLimitException($message, $response->status, $code, $response),
             default  => new self($message, $response->status, $code, $response),
         };

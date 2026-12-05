@@ -37,8 +37,15 @@ final class ConfigTest extends TestCase
     {
         // Tamanho do catálogo da plataforma quando os enums foram gerados.
         // Se a plataforma ganhar tipos/topics, atualize os enums e esta contagem.
-        self::assertCount(28, EventType::cases());
-        self::assertCount(180, EventTopic::cases());
+        self::assertCount(32, EventType::cases());
+        self::assertCount(215, EventTopic::cases());
         self::assertSame(EventTopic::ContactNewText, EventTopic::from('contact:new/text'));
+        self::assertSame(EventType::StatusUpdated, EventType::from('status.updated'));
+        self::assertSame(EventTopic::WhappyStatusPosted, EventTopic::from('whappy:status/posted'));
+
+        // Os topics `user:*` saíram do catálogo.
+        foreach (EventTopic::cases() as $topic) {
+            self::assertStringStartsNotWith('user:', $topic->value);
+        }
     }
 }

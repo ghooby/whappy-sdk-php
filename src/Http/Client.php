@@ -93,8 +93,15 @@ final class Client
     {
         $url = rtrim($this->config->baseUrl, '/') . '/' . ltrim($request->path, '/');
 
-        if ($request->query !== []) {
-            $url .= '?' . http_build_query($request->query, '', '&', PHP_QUERY_RFC3986);
+        // Booleanos viram `true`/`false` (o `http_build_query` daria `1`/`0`);
+        // nulos são omitidos.
+        $query = array_map(
+            static fn(mixed $value): mixed => is_bool($value) ? ($value ? 'true' : 'false') : $value,
+            array_filter($request->query, static fn(mixed $value): bool => $value !== null),
+        );
+
+        if ($query !== []) {
+            $url .= '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
         }
 
         return $url;

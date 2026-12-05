@@ -9,6 +9,8 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeTransport;
 use Whappy\Exceptions\ApiException;
 use Whappy\Exceptions\AuthenticationException;
+use Whappy\Exceptions\ConflictException;
+use Whappy\Exceptions\GoneException;
 use Whappy\Exceptions\NotFoundException;
 use Whappy\Exceptions\PermissionException;
 use Whappy\Exceptions\RateLimitException;
@@ -25,10 +27,12 @@ final class ExceptionTest extends TestCase
             '401' => [401, AuthenticationException::class],
             '403' => [403, PermissionException::class],
             '404' => [404, NotFoundException::class],
-            '409' => [409, ApiException::class],
+            '409' => [409, ConflictException::class],
+            '410' => [410, GoneException::class],
             '422' => [422, ValidationException::class],
             '429' => [429, RateLimitException::class],
             '500' => [500, ApiException::class],
+            '502' => [502, ApiException::class],
         ];
     }
 
@@ -45,6 +49,26 @@ final class ExceptionTest extends TestCase
         self::assertSame('SOME_CODE', $e->errorCode);
         self::assertSame('msg', $e->getMessage());
         self::assertSame($status, $e->response?->status);
+    }
+
+    public function test_missing_scope_keeps_app_code(): void
+    {
+        $e = ApiException::fromResponse(FakeTransport::json(403, ['code' => 'MISSING_SCOPE', 'message' => 'This API key is missing the required scope.']));
+
+        self::assertInstanceOf(PermissionException::class, $e);
+        self::assertSame('MISSING_SCOPE', $e->errorCode);
+    }
+
+    public function test_conflict_and_gone_extend_api_exception(): void
+    {
+        $conflict = ApiException::fromResponse(FakeTransport::json(409, ['code' => 'INSTANCE_NOT_CONNECTED', 'message' => 'Instance is not connected.']));
+        $gone     = ApiException::fromResponse(FakeTransport::json(410, ['code' => 'MEDIA_EXPIRED', 'message' => 'Media expired.']));
+
+        self::assertInstanceOf(ConflictException::class, $conflict);
+        self::assertInstanceOf(ApiException::class, $conflict);
+        self::assertSame('INSTANCE_NOT_CONNECTED', $conflict->errorCode);
+        self::assertInstanceOf(GoneException::class, $gone);
+        self::assertSame('MEDIA_EXPIRED', $gone->errorCode);
     }
 
     public function test_validation_errors_are_normalized(): void
